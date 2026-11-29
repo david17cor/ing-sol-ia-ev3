@@ -4,11 +4,14 @@ from src.agent.llm import llamar
 from src.agent.tools import consultar_pedido
 from src.agent.config import CATEGORIAS, PRIORIDADES
 from src.observability.logger import registrar
+from src.agent.derivacion import derivar
 
 
 RESPUESTA_SIN_NUMERO = "Para ayudarte necesito el número de tu pedido (formato PED-XXXX)."
 RESPUESTA_NO_ENCONTRADO = ("No encontramos un pedido asociado a tu cuenta con ese número. "
-                           "Revisa el número o escríbenos para ayudarte.")
+                           "Revisa el número. Un agente de atención revisará tu caso y se comunicará contigo.")
+RESPUESTA_DERIVACION = ("Tu consulta fue derivada a un agente de atención, "
+                        "que se comunicará contigo a la brevedad.")
 PATRON_NUMERO_FLEXIBLE = re.compile(r"(?i)(?:ped|pedido)\D{0,3}(\d{4})")
 PATRON_NUMERO_POSIBLE = re.compile(r"\d{4}")
 ERRORES_TECNICOS = {"clasificacion_fallida", "redaccion_fallida"}
@@ -91,7 +94,8 @@ def procesar(caso_id, mensaje, cliente_id):
     """Ejecuta el flujo completo y devuelve el resultado del caso."""
     clasificacion = clasificar(caso_id, mensaje)
     if clasificacion is None:
-        resultado = {"caso_id": caso_id, "estado": "escalado", "motivo": "clasificacion_fallida"}
+        resultado = {"caso_id": caso_id, "estado": "escalado", "motivo": "clasificacion_fallida",
+                     "respuesta": RESPUESTA_DERIVACION}
     else:
         numero = extraer_pedido(caso_id, mensaje) or extraer_pedido_flexible(mensaje)
         pedido, motivo = consultar_pedido(numero, cliente_id)
@@ -112,6 +116,9 @@ def procesar(caso_id, mensaje, cliente_id):
             resultado = {"caso_id": caso_id, "estado": "resuelto" if respuesta else "escalado",
                          "motivo": None if respuesta else "redaccion_fallida",
                          **clasificacion, "numero_pedido": numero, "respuesta": respuesta}
+
+    if resultado["estado"] == "escalado":
+        resultado["ticket_id"] = derivar(caso_id, cliente_id, mensaje, resultado)
 
     registrar({"paso": "caso", "caso_id": caso_id,
                "ok": resultado.get("motivo") not in ERRORES_TECNICOS,

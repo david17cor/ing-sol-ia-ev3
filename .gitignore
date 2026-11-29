@@ -1,9 +1,12 @@
-@"
 .env
 __pycache__/
 *.pyc
 .pytest_cache/
-data/logs/
-data/results/
-"@ | Out-File -Encoding utf8 .gitignoredocs/pruebas/eventos.jsonl
+
+data/logs/*
+!data/logs/eventos_v4_final.jsonl
+
+data/results/*
+!data/results/resultados_v4_final.jsonl
+!data/results/validacion.jsonl
 .env.example
