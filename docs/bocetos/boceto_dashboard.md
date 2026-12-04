@@ -3,7 +3,7 @@
 **Herramienta:** Streamlit + Plotly · **Fuente de datos:** `resultados_v4_final.jsonl` y `eventos_v4_final.jsonl`
 **Usuario objetivo:** docente evaluador que debe entender el desempeño del agente sin conocer el código.
 
-> Nota para el informe: este boceto documenta el diseño final del panel. Se elaboró después de implementarlo para dejar explícita la jerarquía de la información. No debe presentarse como boceto previo a la implementación.
+> Este boceto documenta el diseño final del panel. Se elaboró después de implementarlo para dejar explícita la jerarquía de la información. 
 
 ---
 
