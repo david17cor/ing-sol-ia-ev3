@@ -9,4 +9,4 @@ data/logs/*
 data/results/*
 !data/results/resultados_v4_final.jsonl
 !data/results/validacion.jsonl
-.env.example
+.env.exampledocs/pruebas/eventos.jsonl
